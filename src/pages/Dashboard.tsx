@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NetWorthHero } from '../components/dashboard/NetWorthHero';
 import { MetricCards } from '../components/dashboard/MetricCards';
@@ -14,12 +14,14 @@ import { MissingSnapshotBanner } from '../components/common/MissingSnapshotBanne
 import { MissingRateBanner } from '../components/common/MissingRateBanner';
 import { DriveRestoreButton } from '../components/common/DriveRestoreButton';
 import { Rocket, Target, Printer } from 'lucide-react';
-import { printSnapshotReport } from '../utils/printReport';
+import { PrintReportDialog } from '../components/common/PrintReportDialog';
 import './Dashboard.css';
 
 export const Dashboard: React.FC = () => {
   const { currentSnapshot, createNewSnapshot, cloneLatestSnapshot, saveSnapshot, snapshots, goals, preferences, error: toastError, baseCurrency } = useAppBase();
   const navigate = useNavigate();
+  const [showPrint, setShowPrint] = useState(false);
+  const closePrint = useCallback(() => setShowPrint(false), []);
 
   const handleCreateSnapshot = async () => {
     const snap = snapshots.length > 0 ? cloneLatestSnapshot() : createNewSnapshot();
@@ -61,15 +63,16 @@ export const Dashboard: React.FC = () => {
             <button
               className="btn btn-outline"
               style={{ fontSize: '0.8rem' }}
-              onClick={() => {
-                const ok = printSnapshotReport(currentSnapshot!, baseCurrency, preferences?.numberFormat);
-                if (!ok) toastError('Could not open the print preview — check if your browser blocked the popup.');
-              }}
+              onClick={() => setShowPrint(true)}
               title="Print or save as PDF"
             >
               <Printer size={14} /> Print Report
             </button>
           </div>
+          {showPrint && (
+            <PrintReportDialog snapshot={currentSnapshot} snapshots={snapshots} goals={goals}
+              baseCurrency={baseCurrency} numberFormat={preferences?.numberFormat} onClose={closePrint} />
+          )}
           <NetWorthHero />
           <MetricCards />
 

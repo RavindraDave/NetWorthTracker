@@ -239,3 +239,9 @@ For a detailed walkthrough of every feature, see [docs/USER_GUIDE.md](./docs/USE
 ## License
 
 This project is licensed under the MIT License.
+
+### Share or print a net-worth snapshot
+
+From **Dashboard → Print Report** or a snapshot’s print button in **History**, choose a shareable summary or an itemized report. Use **Open preview** to check the output before selecting **Print / Save as PDF**. The default omits holding names, goal names, cash flow and snapshot notes. Goal and FIRE figures can also be omitted. Nothing is uploaded.
+
+Cash and bank balances use the app’s built-in cash category; other liquid assets use your category flags. These are balances, not a guarantee that the funds are withdrawable today. Progress uses eligible net worth, not dedicated goal allocations. Detailed reports use an amber diamond (◆) and a matching legend for “Net worth only” holdings and debts excluded from goal and FIRE progress. For a historical snapshot, the report uses current goal settings but no cash-flow snapshots after the selected month. Missing exchange rates stop translated totals from being shown.

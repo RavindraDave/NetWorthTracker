@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppBase } from '../hooks/useAppBase';
 import { SnapshotCompare } from '../components/history/SnapshotCompare';
@@ -10,7 +10,8 @@ import {
   ResponsiveContainer, CartesianGrid, ReferenceLine,
 } from 'recharts';
 import { Calendar, Trash2, Edit2, ChevronDown, GitCompare, Search, Printer } from 'lucide-react';
-import { printSnapshotReport } from '../utils/printReport';
+import { PrintReportDialog } from '../components/common/PrintReportDialog';
+import type { Snapshot } from '../types';
 import './History.css';
 
 /** "YYYY-MM" → same month one year earlier ("YYYY-MM"). */
@@ -20,7 +21,7 @@ function yoyMonth(month: string): string {
 }
 
 export const History: React.FC = () => {
-  const { snapshots, deleteSnapshot, preferences, goals, confirm, error: toastError, baseCurrency } = useAppBase();
+  const { snapshots, deleteSnapshot, preferences, goals, confirm, baseCurrency } = useAppBase();
   const navigate = useNavigate();
   const numberLocale = resolveNumberLocale(baseCurrency, preferences?.numberFormat);
 
@@ -84,10 +85,8 @@ export const History: React.FC = () => {
     return map;
   }, [chronological, breakdownMap]);
 
-  const handlePrint = (snap: typeof snapshots[number]) => {
-    const ok = printSnapshotReport(snap, baseCurrency, preferences?.numberFormat);
-    if (!ok) toastError('Could not open the print preview — check if your browser blocked the popup.');
-  };
+  const [printSnapshot, setPrintSnapshot] = useState<Snapshot | null>(null);
+  const closePrint = useCallback(() => setPrintSnapshot(null), []);
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -267,7 +266,7 @@ export const History: React.FC = () => {
                     className="btn-icon"
                     aria-label={`Print report for ${monthLabel}`}
                     title="Print / Save PDF"
-                    onClick={e => { e.stopPropagation(); handlePrint(snap); }}
+                    onClick={e => { e.stopPropagation(); setPrintSnapshot(snap); }}
                   >
                     <Printer size={14} />
                   </button>
@@ -340,7 +339,7 @@ export const History: React.FC = () => {
                             : `No snapshot for ${yoyMonth(snap.month)} to compare against`}
                         </span>
                       )}
-                      <button className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '4px 10px' }} onClick={() => handlePrint(snap)}>
+                      <button className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '4px 10px' }} onClick={() => setPrintSnapshot(snap)}>
                         <Printer size={12} /> Print
                       </button>
                       <button className="btn btn-outline" style={{ fontSize: '0.78rem', padding: '4px 10px' }} onClick={() => navigate(`/editor/${snap.id}`)}>
@@ -361,6 +360,10 @@ export const History: React.FC = () => {
         )}
       </div>
 
+      {printSnapshot && (
+        <PrintReportDialog snapshot={printSnapshot} snapshots={snapshots} goals={goals}
+          baseCurrency={baseCurrency} numberFormat={preferences?.numberFormat} onClose={closePrint} />
+      )}
       {showCompare && compareA && compareB && (
         <SnapshotCompare
           snapA={snapshots.find(s => s.id === compareA)!}
